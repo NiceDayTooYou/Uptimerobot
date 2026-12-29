@@ -13,32 +13,36 @@
   "dependencies": {
     "@ant-design/plots": "^1.2.6",
     "@icon-park/react": "^1.4.2",
-    "antd": "^5.12.8",
-    "axios": "^1.6.5",
-    "dayjs": "^1.11.10",
+    "antd": "^5.29.3",
+    "axios": "^1.23.0",
+    "dayjs": "^1.11.23",
     "mac-scrollbar": "^0.10.7",
-    "mobx": "^6.12.0",
-    "mobx-persist-store": "^1.1.4",
-    "mobx-react": "^9.1.0",
-    "mobx-react-lite": "^4.0.5",
-    "react": "^18.2.0",
-    "react-countup": "^6.5.0",
-    "react-dom": "^18.2.0",
+    "mobx": "^6.16.1",
+    "mobx-persist-store": "^1.1.8",
+    "mobx-react": "^9.2.2",
+    "mobx-react-lite": "^4.1.1",
+    "react": "^18.3.1",
+    "react-countup": "^6.5.3",
+    "react-dom": "^18.3.1",
     "react-transition-group": "^4.4.5",
-    "sass": "^1.69.7"
+    "sass": "^1.109.0"
   },
   "devDependencies": {
-    "@babel/eslint-parser": "^7.23.3",
-    "@types/react": "^18.2.47",
-    "@types/react-dom": "^18.2.18",
-    "@vitejs/plugin-react": "^4.2.1",
-    "eslint": "^8.56.0",
-    "eslint-plugin-react": "^7.33.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.4.5",
-    "terser": "^5.26.0",
-    "vite": "^4.5.1",
+    "@babel/eslint-parser": "^7.29.20",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^8.57.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.26",
+    "terser": "^5.51.4",
+    "vite": "^6.4.6",
     "vite-plugin-compression": "^0.5.1",
-    "vite-plugin-pwa": "^0.16.7"
+    "vite-plugin-pwa": "^0.21.2"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -1,6 +1,6 @@
 // 超链接组件
 const CustomLink = (props) => {
-  const { text, to, iconDom } = props;
+  const { text, to = "", iconDom } = props;
 
   // 检查链接
   const url =
@@ -11,7 +11,7 @@ const CustomLink = (props) => {
       : `//${to}`;
 
   return (
-    <a className="link" title={text} href={url} target="_blank">
+    <a className="link" title={text} href={url} target="_blank" rel="noopener noreferrer">
       {iconDom}
       {text}
     </a>

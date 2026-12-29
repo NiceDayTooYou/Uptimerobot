@@ -12,7 +12,7 @@ export const formatNumber = (value) => {
  * @param {number} seconds - 持续时间（秒）
  * @returns {string} - 格式化后的持续时间字符串
  */
-export const formatDuration = (seconds) => {
+export const formatDuration = (input) => {const seconds=Math.max(0,Number(input)||0);
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
   const s = seconds % 60;
@@ -22,7 +22,7 @@ export const formatDuration = (seconds) => {
   if (m > 0) parts.push(`${m} 分`);
   if (s > 0) parts.push(`${s} 秒`);
 
-  return parts.join(" ");
+  return parts.length?parts.join(" "):"0 s";
 };
 
 /**

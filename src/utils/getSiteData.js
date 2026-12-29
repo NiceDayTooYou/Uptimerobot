@@ -34,7 +34,7 @@ export const getSiteData = async (apikey, days, cache, status) => {
     const cacheDuration = 60;
 
     // 检查是否有可用缓存数据
-    if (cache.siteData !== null) {
+    if (Array.isArray(cache?.siteData?.data)) {
       const { data, timestamp } = cache.siteData;
       // 当前时间
       const currentTime = new Date().getTime();
@@ -64,10 +64,10 @@ export const getSiteData = async (apikey, days, cache, status) => {
     };
 
     // 发送获取监控数据的请求
-    const response = await getMonitorsData(postdata, status);
+    const response = await getMonitorsData(postdata);
 
     // 储存数据到缓存
-    if (response.monitors) {
+    if(!Array.isArray(response?.monitors))throw new Error("API");{
       const monitorsCache = {
         data: response.monitors,
         timestamp: new Date().getTime(),
@@ -82,7 +82,7 @@ export const getSiteData = async (apikey, days, cache, status) => {
     return processedData;
   } catch (error) {
     status.changeSiteState("wrong");
-    console.error("获取监控数据时出错：" + error);
+    console.error("获取监控数据时出错：" + error);return [];
   }
 };
 
@@ -91,14 +91,14 @@ export const getSiteData = async (apikey, days, cache, status) => {
  * @param {Object} data - 请求数据
  * @returns {Promise<Object>} - 监控数据的响应
  */
-const getMonitorsData = async (postdata, status) => {
+const getMonitorsData = async (postdata) => {
   try {
-    const globalApi = import.meta.env.VITE_GLOBAL_API;
+    const globalApi = import.meta.env.VITE_GLOBAL_API;if(!globalApi)throw new Error("no API");
     const response = await axios.post(globalApi, postdata, { timeout: 10000 });
     return response.data;
   } catch (error) {
     console.error("获取监控数据时出错：", error);
-    status.changeSiteState("wrong");
+    throw error;
   }
 };
 
@@ -109,9 +109,9 @@ const getMonitorsData = async (postdata, status) => {
  * @returns {Array} - 处理后的数据
  */
 const dataProcessing = (data, dates) => {
-  return data?.map((monitor) => {
-    const ranges = monitor.custom_uptime_ranges.split("-");
-    const average = formatNumber(ranges.pop());
+  if(!Array.isArray(data))return [];return data.map((raw)=>{const monitor=raw??{};
+    const ranges = (typeof monitor.custom_uptime_ranges==="string"?monitor.custom_uptime_ranges:"").split("-").filter(Boolean);
+    const average = formatNumber(ranges.pop() ?? 0);
     const daily = [];
     const map = [];
 
@@ -119,7 +119,7 @@ const dataProcessing = (data, dates) => {
       map[date.format("YYYYMMDD")] = index;
       daily[index] = {
         date: date,
-        uptime: formatNumber(ranges[index]),
+        uptime: formatNumber(ranges[index] ?? average),
         down: { times: 0, duration: 0 },
       };
     });
@@ -131,17 +131,17 @@ const dataProcessing = (data, dates) => {
      * @returns {Object} - 更新后的总数
      */
     const calculateTotal = (total, log) => {
-      if (log.type === 1) {
+      if (log?.type === 1 && daily[map[dayjs.unix(log.datetime).format("YYYYMMDD")]]) {
         const date = dayjs.unix(log.datetime).format("YYYYMMDD");
-        total.duration += log.duration;
+        total.duration += Number(log.duration)||0;
         total.times += 1;
-        daily[map[date]].down.duration += log.duration;
+        daily[map[date]].down.duration += Number(log.duration)||0;
         daily[map[date]].down.times += 1;
       }
       return total;
     };
 
-    const total = monitor.logs.reduce(calculateTotal, {
+    const total = (Array.isArray(monitor.logs)?monitor.logs:[]).reduce(calculateTotal, {
       times: 0,
       duration: 0,
     });
@@ -157,7 +157,7 @@ const dataProcessing = (data, dates) => {
     };
 
     if (monitor.status === 2) result.status = "ok";
-    if (monitor.status === 9) result.status = "down";
+    if (monitor.status === 8 || monitor.status === 9) result.status = "down";
 
     return result;
   });
@@ -171,7 +171,7 @@ const dataProcessing = (data, dates) => {
 const changeSite = (data, status) => {
   try {
     // 统计数据
-    const isAllStatusOk = data.every((item) => item.status === "ok");
+    if(!Array.isArray(data)||!data.length)throw new Error("empty");const isAllStatusOk = data.every((item) => item.status === "ok");
     const isAnyStatusOk = data.some((item) => item.status === "ok");
     const okCount = data.filter((item) => item.status === "ok").length;
     const downCount = data.filter((item) => item.status === "down").length;
@@ -181,7 +181,7 @@ const changeSite = (data, status) => {
 
     // 更改图标
     const faviconLink = document.querySelector('link[rel="shortcut icon"]');
-    faviconLink.href = isAllStatusOk
+    if(faviconLink)faviconLink.href = isAllStatusOk
       ? "./images/favicon.ico"
       : "./images/favicon-down.ico";
 
