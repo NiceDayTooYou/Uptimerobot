@@ -48,7 +48,7 @@ const Header = observer(({ getSiteData }) => {
           <div className={`cover ${status.siteState}`} />
         </CSSTransition>
       </SwitchTransition>
-      <div className="container">
+      <div className="container"><div className="radar" aria-hidden="true"><span className="radar-sweep" /><span className="radar-blip blip-a" /><span className="radar-blip blip-b" /><span className="radar-blip blip-c" /></div>
         <div className="menu">
           <span className="logo">{siteName}</span>
         </div>
