@@ -599,3 +599,13 @@ body { background-color: #050807; background-image: radial-gradient(900px 480px 
 @media (prefers-reduced-motion: reduce) {
   #root #header .status .icon, #root #header .dashboard, #root #main .all-site .site, #root #main .all-site .site .meta .status .icon, #root #main .all-site .site .timeline .line, .skeleton-block, .skeleton-bars i { animation: none; }
 }
+
+/* 与原组件类名对齐 */
+#root #main .all-site .site .meta .link { color: #2bff88; }
+#root #main .all-site .site .meta .status.normal { color: #2bff88; }
+#root #main .all-site .site .meta .status.error { color: #ff6b7a; }
+#root #main .all-site .site .meta .status.error .icon { background: #ff4757; box-shadow: 0 0 10px rgba(255, 71, 87, 0.95), 0 0 22px rgba(255, 71, 87, 0.45); }
+#root #main .all-site .site .timeline .line.normal { background: linear-gradient(180deg, #63ffbd, #17c964); box-shadow: 0 0 6px rgba(43, 255, 136, 0.45); }
+#root #main .all-site .site .timeline .line.error { background: linear-gradient(180deg, #ff8a94, #ff2e44); animation: neon-bar-grow 0.55s ease both, neon-red-blink 1.6s ease-in-out infinite; animation-delay: calc(var(--enter-delay, 0ms) + var(--bar-delay, 0ms)), calc(var(--enter-delay, 0ms) + var(--bar-delay, 0ms) + 900ms); }
+#root #main .sites.skeleton .skeleton-site { animation: none; }
+#root #main .sites.skeleton .skeleton-site .meta { display: flex; justify-content: space-between; align-items: center; }
