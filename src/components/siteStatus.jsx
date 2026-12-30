@@ -23,7 +23,7 @@ const SiteStatus = ({ siteData, days, status }) => {
   // 关闭弹窗
   const closeSiteDetails = () => {
     setSiteDetailsShow(false);
-    setSiteDetailsData(null); }; useEffect(() => { if (!siteData) return; const cards = document.querySelectorAll(".sites .site"); const io = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("in-view"); io.unobserve(entry.target); } }); }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }); cards.forEach((card) => io.observe(card)); return () => io.disconnect(); }, [siteData]); const unusedClose = () => {
+    setSiteDetailsData(null); }; useEffect(() => { if (!siteData) return; const revealTimer = setTimeout(() => { const cards = document.querySelectorAll(".sites .site"); const io = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("in-view"); io.unobserve(entry.target); } }); }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }); cards.forEach((card) => io.observe(card)); }, 380); return () => clearTimeout(revealTimer); }, [siteData, status.siteState]); const unusedClose = () => {
   };
 
   return (
