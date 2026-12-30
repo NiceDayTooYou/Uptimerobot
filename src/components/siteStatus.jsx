@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SwitchTransition, CSSTransition } from "react-transition-group";
 import { formatNumber, formatDuration } from "@/utils/timeTools";
 import { LinkTwo } from "@icon-park/react";
@@ -23,7 +23,7 @@ const SiteStatus = ({ siteData, days, status }) => {
   // 关闭弹窗
   const closeSiteDetails = () => {
     setSiteDetailsShow(false);
-    setSiteDetailsData(null);
+    setSiteDetailsData(null); }; useEffect(() => { if (!siteData) return; const revealTimer = setTimeout(() => { const cards = document.querySelectorAll(".sites .site"); const io = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("in-view"); io.unobserve(entry.target); } }); }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }); cards.forEach((card) => io.observe(card)); }, 380); return () => clearTimeout(revealTimer); }, [siteData, status.siteState]); const unusedClose = () => {
   };
 
   return (
@@ -137,7 +137,7 @@ const SiteStatus = ({ siteData, days, status }) => {
               </Modal>
             </div>
           ) : (
-            <div className="loading" />
+            <div className="loading clock-loading" role="status" aria-label="数据加载中"><div className="clock-spinner"><span className="clock-hand clock-hour" /><span className="clock-hand clock-minute" /><span className="clock-center" /></div><p className="clock-tip">数据加载中...</p></div>
           )
         ) : (
           <Result

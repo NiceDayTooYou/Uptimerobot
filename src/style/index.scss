@@ -524,3 +524,90 @@ body {
     }
   }
 }
+
+
+/* preview/clock-radar: Clock Spinner + Radar Sweep（保留原版薄荷绿） */
+#root #header { overflow: hidden; }
+#root #header .container { position: relative; }
+#root #header .radar { position: absolute; top: 54px; right: -26px; width: 230px; height: 230px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.45); background: repeating-radial-gradient(circle at center, transparent 0 34px, rgba(255, 255, 255, 0.32) 34px 35px, transparent 35px 69px), linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)) center / 100% 1px no-repeat, linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)) center / 1px 100% no-repeat, radial-gradient(circle at center, rgba(99, 255, 189, 0.22), rgba(99, 255, 189, 0.04) 68%, transparent 72%); opacity: 0.75; pointer-events: none; }
+#root #header .radar-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(99, 255, 189, 0.85), rgba(99, 255, 189, 0.28) 55deg, transparent 95deg); animation: radar-sweep 4s linear infinite; }
+#root #header .radar-blip { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #eafff2; box-shadow: 0 0 0 0 rgba(234, 255, 242, 0.7); animation: radar-blip 4s ease-out infinite; }
+#root #header .blip-a { top: 28%; left: 64%; animation-delay: 0.6s; }
+#root #header .blip-b { top: 62%; left: 30%; animation-delay: 1.9s; }
+#root #header .blip-c { top: 72%; left: 72%; animation-delay: 3.1s; }
+#root #main .all-site .clock-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 260px; padding: 44px 0; }
+.clock-spinner { position: relative; width: 84px; height: 84px; border-radius: 50%; border: 4px solid rgba(59, 214, 114, 0.22); border-top-color: #3bd672; background: radial-gradient(circle at center, rgba(99, 255, 189, 0.16), transparent 70%); box-shadow: 0 10px 28px rgba(59, 214, 114, 0.2); }
+.clock-spinner::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(59, 214, 114, 0.55) 0deg 2deg, transparent 2deg 30deg); -webkit-mask: radial-gradient(circle, transparent 58%, #000 59%, #000 68%, transparent 69%); mask: radial-gradient(circle, transparent 58%, #000 59%, #000 68%, transparent 69%); }
+.clock-hand { position: absolute; left: 50%; bottom: 50%; border-radius: 999px; transform-origin: 50% 100%; }
+.clock-hour { width: 5px; height: 24px; margin-left: -2.5px; background: #1f9d55; animation: clock-spin 6s linear infinite; }
+.clock-minute { width: 4px; height: 34px; margin-left: -2px; background: #3bd672; animation: clock-spin 1.2s linear infinite; }
+.clock-center { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: #1f9d55; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px rgba(99, 255, 189, 0.45); }
+.clock-tip { margin: 0; color: #5f7a6a; font-size: 14px; letter-spacing: 0.08em; }
+@keyframes radar-sweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes radar-blip { 0% { opacity: 0; box-shadow: 0 0 0 0 rgba(234, 255, 242, 0.7); } 12% { opacity: 1; } 45% { opacity: 0.25; box-shadow: 0 0 0 14px rgba(234, 255, 242, 0); } 100% { opacity: 0; box-shadow: 0 0 0 0 rgba(234, 255, 242, 0); } }
+@keyframes clock-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (max-width: 720px) {
+  #root #header .radar { top: 66px; right: -72px; width: 190px; height: 190px; opacity: 0.5; }
+  .clock-spinner { width: 72px; height: 72px; }
+  #root #main .all-site .clock-loading { min-height: 220px; padding: 36px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root #header .radar-sweep, #root #header .radar-blip, .clock-hour, .clock-minute { animation: none; }
+}
+
+#root #main .container .all-site .loading.clock-loading { width: auto; height: auto; margin: 0; border: none; animation: none; }
+
+
+
+/* 液态玻璃（参考 liquidglass: 边缘折射高光 + 镜面反射）+ 玻璃数字时钟 + 雷达强化 */
+#root #header .menu { display: flex; align-items: center; justify-content: space-between; gap: 16px; position: relative; z-index: 2; }
+#root #header .digital-clock { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px; color: #ffffff; background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12) 45%, rgba(99, 255, 189, 0.16)); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -8px 16px rgba(255, 255, 255, 0.12), inset 6px 0 12px rgba(255, 255, 255, 0.14), 0 10px 26px rgba(20, 110, 60, 0.22); backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%); }
+#root #header .digital-clock .clock-dot { width: 8px; height: 8px; border-radius: 50%; background: #eafff2; box-shadow: 0 0 10px rgba(234, 255, 242, 0.95); animation: clock-dot-pulse 1s ease-in-out infinite; }
+#root #header .digital-clock .clock-time { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(20, 110, 60, 0.35); }
+#root #header .container .status .overview { padding: 14px 18px; border-radius: 18px; background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 50%, rgba(99, 255, 189, 0.14)); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 0 -10px 20px rgba(255, 255, 255, 0.1), 0 14px 32px rgba(20, 110, 60, 0.18); backdrop-filter: blur(16px) saturate(170%); -webkit-backdrop-filter: blur(16px) saturate(170%); }
+#root #main .container .all-site { background: linear-gradient(150deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.48) 42%, rgba(220, 255, 236, 0.55)) !important; border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -18px 34px rgba(99, 255, 189, 0.12), inset 14px 0 28px rgba(255, 255, 255, 0.22), 0 24px 54px rgba(46, 120, 80, 0.16); backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); }
+#root #main .container .all-site .sites .site { transition: background 0.25s ease; }
+#root #main .container .all-site .sites .site:hover { background: linear-gradient(120deg, rgba(255, 255, 255, 0.5), rgba(99, 255, 189, 0.12)); }
+#root #header .radar { opacity: 0.98; border: 2px solid rgba(255, 255, 255, 0.8); box-shadow: inset 0 0 34px rgba(99, 255, 189, 0.28), 0 0 30px rgba(99, 255, 189, 0.3); background: repeating-radial-gradient(circle at center, transparent 0 33px, rgba(255, 255, 255, 0.62) 33px 35px, transparent 35px 68px), linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) center / 100% 1.5px no-repeat, linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) center / 1.5px 100% no-repeat, radial-gradient(circle at center, rgba(99, 255, 189, 0.34), rgba(99, 255, 189, 0.08) 68%, transparent 72%); }
+#root #header .radar-sweep { background: conic-gradient(from 0deg, rgba(234, 255, 242, 0.98), rgba(99, 255, 189, 0.72) 26deg, rgba(99, 255, 189, 0.3) 68deg, transparent 112deg); filter: drop-shadow(0 0 10px rgba(99, 255, 189, 0.75)); }
+#root #header .radar-blip { width: 11px; height: 11px; background: #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 0 0 rgba(234, 255, 242, 0.85); }
+@keyframes clock-dot-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.78); } }
+@media (max-width: 720px) {
+  #root #header .digital-clock { padding: 7px 12px; gap: 7px; }
+  #root #header .digital-clock .clock-time { font-size: 16px; letter-spacing: 0.1em; }
+  #root #header .radar { opacity: 0.82; }
+  #root #header .container .status .overview { padding: 10px 12px; border-radius: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root #header .digital-clock .clock-dot { animation: none; }
+}
+
+
+/* 雷达居中于闪烁圆点 + 独立液态玻璃卡 + 滚动流动 */
+#root #header .container .status .icon { position: relative; z-index: 1; isolation: isolate; overflow: visible; }
+#root #header .container .status .icon .radar { position: absolute; left: 50%; top: 50%; right: auto; width: 280px; height: 280px; transform: translate(-50%, -50%); z-index: -1; opacity: 0.95; }
+#root #main .container .all-site { background: transparent !important; border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible; }
+#root #main .container .all-site .sites { display: flex; flex-direction: column; gap: 18px; }
+#root #main .container .all-site .sites .site { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.8); background: linear-gradient(150deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.5) 42%, rgba(220, 255, 236, 0.58)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -18px 34px rgba(99, 255, 189, 0.14), inset 14px 0 28px rgba(255, 255, 255, 0.24), 0 18px 42px rgba(46, 120, 80, 0.15); backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); opacity: 0; transform: translateY(42px) scale(0.975); transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 0.8, 0.24, 1), box-shadow 0.35s ease; will-change: opacity, transform; }
+#root #main .container .all-site .sites .site.in-view { opacity: 1; transform: translateY(0) scale(1); }
+#root #main .container .all-site .sites .site::before { content: ""; position: absolute; inset: -40% -20%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, rgba(99, 255, 189, 0.22) 56%, transparent 68%); transform: translateX(-72%); pointer-events: none; }
+#root #main .container .all-site .sites .site.in-view::before { animation: glass-sheen-flow 2.6s ease 0.15s both; }
+#root #main .container .all-site .sites .site:hover { transform: translateY(-3px) scale(1.004); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.98), inset 0 -18px 34px rgba(99, 255, 189, 0.18), 0 26px 54px rgba(46, 120, 80, 0.2); }
+#root #main .container .all-site .loading.clock-loading { border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.8); background: linear-gradient(150deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.5) 42%, rgba(220, 255, 236, 0.58)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 18px 42px rgba(46, 120, 80, 0.15); backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); }
+@keyframes glass-sheen-flow { from { transform: translateX(-72%); } to { transform: translateX(72%); } }
+@media (max-width: 720px) {
+  #root #header .container .status .icon .radar { width: 220px; height: 220px; opacity: 0.88; }
+  #root #main .container .all-site .sites { gap: 14px; }
+  #root #main .container .all-site .sites .site { border-radius: 18px; transform: translateY(30px) scale(0.985); }
+  #root #main .container .all-site .sites .site.in-view { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root #main .container .all-site .sites .site { opacity: 1; transform: none; transition: none; }
+  #root #main .container .all-site .sites .site.in-view::before { animation: none; }
+}
+
+#root #main .container .all-site .loading.clock-loading { width: 100%; }
+@media (max-width: 420px) {
+  #root #header .container .status .icon { display: block; flex: 0 0 auto; }
+  #root #header .container .status .icon .radar { width: 190px; height: 190px; }
+}
