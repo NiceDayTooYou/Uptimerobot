@@ -557,3 +557,27 @@ body {
 
 #root #main .container .all-site .loading.clock-loading { width: auto; height: auto; margin: 0; border: none; animation: none; }
 
+
+
+/* 液态玻璃（参考 liquidglass: 边缘折射高光 + 镜面反射）+ 玻璃数字时钟 + 雷达强化 */
+#root #header .menu { display: flex; align-items: center; justify-content: space-between; gap: 16px; position: relative; z-index: 2; }
+#root #header .digital-clock { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px; color: #ffffff; background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12) 45%, rgba(99, 255, 189, 0.16)); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -8px 16px rgba(255, 255, 255, 0.12), inset 6px 0 12px rgba(255, 255, 255, 0.14), 0 10px 26px rgba(20, 110, 60, 0.22); backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%); }
+#root #header .digital-clock .clock-dot { width: 8px; height: 8px; border-radius: 50%; background: #eafff2; box-shadow: 0 0 10px rgba(234, 255, 242, 0.95); animation: clock-dot-pulse 1s ease-in-out infinite; }
+#root #header .digital-clock .clock-time { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(20, 110, 60, 0.35); }
+#root #header .container .status .overview { padding: 14px 18px; border-radius: 18px; background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 50%, rgba(99, 255, 189, 0.14)); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 0 -10px 20px rgba(255, 255, 255, 0.1), 0 14px 32px rgba(20, 110, 60, 0.18); backdrop-filter: blur(16px) saturate(170%); -webkit-backdrop-filter: blur(16px) saturate(170%); }
+#root #main .container .all-site { background: linear-gradient(150deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.48) 42%, rgba(220, 255, 236, 0.55)) !important; border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -18px 34px rgba(99, 255, 189, 0.12), inset 14px 0 28px rgba(255, 255, 255, 0.22), 0 24px 54px rgba(46, 120, 80, 0.16); backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); }
+#root #main .container .all-site .sites .site { transition: background 0.25s ease; }
+#root #main .container .all-site .sites .site:hover { background: linear-gradient(120deg, rgba(255, 255, 255, 0.5), rgba(99, 255, 189, 0.12)); }
+#root #header .radar { opacity: 0.98; border: 2px solid rgba(255, 255, 255, 0.8); box-shadow: inset 0 0 34px rgba(99, 255, 189, 0.28), 0 0 30px rgba(99, 255, 189, 0.3); background: repeating-radial-gradient(circle at center, transparent 0 33px, rgba(255, 255, 255, 0.62) 33px 35px, transparent 35px 68px), linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) center / 100% 1.5px no-repeat, linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) center / 1.5px 100% no-repeat, radial-gradient(circle at center, rgba(99, 255, 189, 0.34), rgba(99, 255, 189, 0.08) 68%, transparent 72%); }
+#root #header .radar-sweep { background: conic-gradient(from 0deg, rgba(234, 255, 242, 0.98), rgba(99, 255, 189, 0.72) 26deg, rgba(99, 255, 189, 0.3) 68deg, transparent 112deg); filter: drop-shadow(0 0 10px rgba(99, 255, 189, 0.75)); }
+#root #header .radar-blip { width: 11px; height: 11px; background: #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 0 0 rgba(234, 255, 242, 0.85); }
+@keyframes clock-dot-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.78); } }
+@media (max-width: 720px) {
+  #root #header .digital-clock { padding: 7px 12px; gap: 7px; }
+  #root #header .digital-clock .clock-time { font-size: 16px; letter-spacing: 0.1em; }
+  #root #header .radar { opacity: 0.82; }
+  #root #header .container .status .overview { padding: 10px 12px; border-radius: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root #header .digital-clock .clock-dot { animation: none; }
+}
