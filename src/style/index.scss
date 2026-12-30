@@ -611,3 +611,16 @@ body {
   #root #header .container .status .icon { display: block; flex: 0 0 auto; }
   #root #header .container .status .icon .radar { width: 190px; height: 190px; }
 }
+
+/* P1/P2 fix: a11y + mobile */
+#root a:focus-visible, #root button:focus-visible, #root [tabindex]:focus-visible { outline: 3px solid #047857; outline-offset: 3px; border-radius: 6px; }
+#root #main .container .all-site .sites .site .timeline .line.none { background: #cbd5e1 !important; }
+#root #main .container .all-site .sites .site .info .status { min-height: 44px; }
+@media (max-width: 720px) {
+  #root #header { padding-bottom: 56px !important; }
+  #root #header .container .status { margin-top: 18px !important; }
+  #root #header .container .status .title { font-size: 28px !important; line-height: 1.2 !important; }
+  #root #main .container .all-site .sites .site { backdrop-filter: blur(6px) saturate(1.25) !important; -webkit-backdrop-filter: blur(6px) saturate(1.25) !important; }
+  #root #header .container .status .overview { backdrop-filter: blur(6px) saturate(1.25) !important; -webkit-backdrop-filter: blur(6px) saturate(1.25) !important; }
+}
+}
