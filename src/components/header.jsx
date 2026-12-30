@@ -48,12 +48,12 @@ const Header = observer(({ getSiteData }) => {
           <div className={`cover ${status.siteState}`} />
         </CSSTransition>
       </SwitchTransition>
-      <div className="container"><div className="radar" aria-hidden="true"><span className="radar-sweep" /><span className="radar-blip blip-a" /><span className="radar-blip blip-b" /><span className="radar-blip blip-c" /></div>
+      <div className="container">
         <div className="menu">
           <span className="logo">{siteName}</span><div className="digital-clock" aria-label="当前时间"><span className="clock-dot" /><span className="clock-time">{clockText}</span></div>
         </div>
         <div className="status">
-          <div className={`icon ${status.siteState}`} />
+          <div className={`icon ${status.siteState}`}><div className="radar" aria-hidden="true"><span className="radar-sweep" /><span className="radar-blip blip-a" /><span className="radar-blip blip-b" /><span className="radar-blip blip-c" /></div></div>
           <div className="r-text">
             <SwitchTransition mode="out-in">
               <CSSTransition
