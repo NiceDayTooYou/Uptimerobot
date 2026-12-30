@@ -581,3 +581,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #root #header .digital-clock .clock-dot { animation: none; }
 }
+
+
+/* 雷达居中于闪烁圆点 + 独立液态玻璃卡 + 滚动流动 */
+#root #header .container .status .icon { position: relative; z-index: 1; isolation: isolate; overflow: visible; }
+#root #header .container .status .icon .radar { position: absolute; left: 50%; top: 50%; right: auto; width: 280px; height: 280px; transform: translate(-50%, -50%); z-index: -1; opacity: 0.95; }
+#root #main .container .all-site { background: transparent !important; border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible; }
+#root #main .container .all-site .sites { display: flex; flex-direction: column; gap: 18px; }
+#root #main .container .all-site .sites .site { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.8); background: linear-gradient(150deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.5) 42%, rgba(220, 255, 236, 0.58)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -18px 34px rgba(99, 255, 189, 0.14), inset 14px 0 28px rgba(255, 255, 255, 0.24), 0 18px 42px rgba(46, 120, 80, 0.15); backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); opacity: 0; transform: translateY(42px) scale(0.975); transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 0.8, 0.24, 1), box-shadow 0.35s ease; will-change: opacity, transform; }
+#root #main .container .all-site .sites .site.in-view { opacity: 1; transform: translateY(0) scale(1); }
+#root #main .container .all-site .sites .site::before { content: ""; position: absolute; inset: -40% -20%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, rgba(99, 255, 189, 0.22) 56%, transparent 68%); transform: translateX(-72%); pointer-events: none; }
+#root #main .container .all-site .sites .site.in-view::before { animation: glass-sheen-flow 2.6s ease 0.15s both; }
+#root #main .container .all-site .sites .site:hover { transform: translateY(-3px) scale(1.004); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.98), inset 0 -18px 34px rgba(99, 255, 189, 0.18), 0 26px 54px rgba(46, 120, 80, 0.2); }
+#root #main .container .all-site .loading.clock-loading { border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.8); background: linear-gradient(150deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.5) 42%, rgba(220, 255, 236, 0.58)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 18px 42px rgba(46, 120, 80, 0.15); backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); }
+@keyframes glass-sheen-flow { from { transform: translateX(-72%); } to { transform: translateX(72%); } }
+@media (max-width: 720px) {
+  #root #header .container .status .icon .radar { width: 220px; height: 220px; opacity: 0.88; }
+  #root #main .container .all-site .sites { gap: 14px; }
+  #root #main .container .all-site .sites .site { border-radius: 18px; transform: translateY(30px) scale(0.985); }
+  #root #main .container .all-site .sites .site.in-view { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root #main .container .all-site .sites .site { opacity: 1; transform: none; transition: none; }
+  #root #main .container .all-site .sites .site.in-view::before { animation: none; }
+}
