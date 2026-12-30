@@ -609,3 +609,13 @@ body { background-color: #050807; background-image: radial-gradient(900px 480px 
 #root #main .all-site .site .timeline .line.error { background: linear-gradient(180deg, #ff8a94, #ff2e44); animation: neon-bar-grow 0.55s ease both, neon-red-blink 1.6s ease-in-out infinite; animation-delay: calc(var(--enter-delay, 0ms) + var(--bar-delay, 0ms)), calc(var(--enter-delay, 0ms) + var(--bar-delay, 0ms) + 900ms); }
 #root #main .sites.skeleton .skeleton-site { animation: none; }
 #root #main .sites.skeleton .skeleton-site .meta { display: flex; justify-content: space-between; align-items: center; }
+
+/* 深色卡片与仪表优先级修正 */
+#root #header .container .status .overview { display: none; }
+#root #header .container .dashboard .metric strong { font-size: 34px; color: #2bff88; }
+#root #header .container .dashboard .metric-down strong { color: #ff6b7a; }
+#root #main .container .all-site { background: rgba(10, 18, 13, 0.94); }
+#root #main .container .all-site .sites .site { background: transparent; border-bottom: 1px solid rgba(43, 255, 136, 0.09); }
+#root #main .container .all-site .sites .site .meta .name { color: #eafff2; }
+#root #main .container .all-site .sites .site .summary { color: #7fa08d; }
+@media (max-width: 720px) { #root #header .container .dashboard .metric strong { font-size: 24px; } }
