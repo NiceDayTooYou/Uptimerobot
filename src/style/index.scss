@@ -554,3 +554,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #root #header .radar-sweep, #root #header .radar-blip, .clock-hour, .clock-minute { animation: none; }
 }
+
+#root #main .container .all-site .loading.clock-loading { width: auto; height: auto; margin: 0; border: none; animation: none; }
+
