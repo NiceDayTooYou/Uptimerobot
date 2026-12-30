@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SwitchTransition, CSSTransition } from "react-transition-group";
 import { formatNumber, formatDuration } from "@/utils/timeTools";
 import { LinkTwo } from "@icon-park/react";
@@ -23,7 +23,7 @@ const SiteStatus = ({ siteData, days, status }) => {
   // 关闭弹窗
   const closeSiteDetails = () => {
     setSiteDetailsShow(false);
-    setSiteDetailsData(null);
+    setSiteDetailsData(null); }; useEffect(() => { if (!siteData) return; const cards = document.querySelectorAll(".sites .site"); const io = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("in-view"); io.unobserve(entry.target); } }); }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }); cards.forEach((card) => io.observe(card)); return () => io.disconnect(); }, [siteData]); const unusedClose = () => {
   };
 
   return (
