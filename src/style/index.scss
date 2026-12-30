@@ -605,3 +605,9 @@ body {
   #root #main .container .all-site .sites .site { opacity: 1; transform: none; transition: none; }
   #root #main .container .all-site .sites .site.in-view::before { animation: none; }
 }
+
+#root #main .container .all-site .loading.clock-loading { width: 100%; }
+@media (max-width: 420px) {
+  #root #header .container .status .icon { display: block; flex: 0 0 auto; }
+  #root #header .container .status .icon .radar { width: 190px; height: 190px; }
+}
