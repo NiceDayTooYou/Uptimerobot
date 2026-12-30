@@ -137,7 +137,7 @@ const SiteStatus = ({ siteData, days, status }) => {
               </Modal>
             </div>
           ) : (
-            <div className="loading" />
+            <div className="loading clock-loading" role="status" aria-label="数据加载中"><div className="clock-spinner"><span className="clock-hand clock-hour" /><span className="clock-hand clock-minute" /><span className="clock-center" /></div><p className="clock-tip">数据加载中...</p></div>
           )
         ) : (
           <Result
