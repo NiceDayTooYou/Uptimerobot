@@ -28,7 +28,7 @@ const Header = observer(({ getSiteData, siteData }) => {
     getSiteData();
     setLastClickTime(currentTime);
   };
-  const overview = cache.siteData;
+  const overview = status.siteOverview;
   const average = siteData && siteData.length ? siteData.reduce((sum, site) => sum + (parseFloat(site.average) || 0), 0) / siteData.length : 0;
   const ringCircumference = 2 * Math.PI * 34;
   return (
@@ -52,34 +52,55 @@ const Header = observer(({ getSiteData, siteData }) => {
               </CSSTransition>
             </SwitchTransition>
             <div className="tip">
-              {status.siteState === "loading" ? (
-                <span>数据加载中...</span>
-              ) : (
-                <span>
-                  上次更新于 {formatTimestamp(cache.siteData?.timestamp)} | 更新频率 5 分钟
-                  <Refresh className="refresh" onClick={refreshStatus} />
-                </span>
-              )}
+              <SwitchTransition mode="out-in">
+                <CSSTransition key={status.siteState} classNames="fade" timeout={300}>
+                  {status.siteState === "loading" ? (
+                    <span className="loading">数据加载中...</span>
+                  ) : status.siteState === "wrong" ? (
+                    <span className="wrong">数据获取失败，请检查接口配置</span>
+                  ) : (
+                    <div className="time">
+                      <span className="last-update">{`上次更新于 ${formatTimestamp(cache.siteData?.timestamp).justTime}`}</span>
+                      <div className="update">
+                        <span>更新频率 5 分钟</span>
+                        <Refresh className="refresh" onClick={refreshStatus} />
+                      </div>
+                    </div>
+                  )}
+                </CSSTransition>
+              </SwitchTransition>
             </div>
           </div>
-          <div className="overview">
-            <span className="overview-item">
-              <CountUp className="num" end={overview?.okCount || 0} />
-              <span className="name">正常</span>
-            </span>
-            <span className="overview-item">
-              <CountUp className="num" end={overview?.downCount || 0} />
-              <span className="name">故障</span>
-            </span>
-            <span className="overview-item">
-              <CountUp className="num" end={overview?.unknownCount || 0} />
-              <span className="name">未知</span>
-            </span>
-            <span className="overview-item">
-              <CountUp className="num" end={overview?.count || 0} />
-              <span className="name">总数</span>
-            </span>
-          </div>
+          <SwitchTransition mode="out-in">
+            <CSSTransition key={status.siteOverview} classNames="fade" timeout={300}>
+              {status.siteOverview ? (
+                <div className="overview">
+                  <div className="count">
+                    <span className="name">站点总数</span>
+                    <CountUp className="num" end={status.siteOverview.count} duration={1} />
+                  </div>
+                  <div className="status-num">
+                    <div className="ok-count">
+                      <span className="name">正常</span>
+                      <CountUp className="num" end={status.siteOverview.okCount} duration={1} />
+                    </div>
+                    <div className="down-count">
+                      <span className="name">异常</span>
+                      <span className="num"><CountUp end={status.siteOverview.downCount} duration={1} /></span>
+                    </div>
+                    {status.siteOverview.unknownCount !== 0 && (
+                      <div className="unknownCount-count">
+                        <span className="name">未知</span>
+                        <span className="num"><CountUp end={status.siteOverview.unknownCount} duration={1} /></span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="overview" />
+              )}
+            </CSSTransition>
+          </SwitchTransition>
         </div>
         <div className="dashboard" aria-label="站点汇总仪表">
           <div className="dashboard-ring">
