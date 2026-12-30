@@ -1,209 +1,57 @@
 import { formatNumber } from "./timeTools";
 import axios from "axios";
 import dayjs from "dayjs";
-
-/**
- * 获取监控数据
- * @param {string} apikey - UptimeRobot的API密钥
- * @param {number} days - 获取的天数
- * @param {Object} cache - mobx-cache
- * @param {Object} status - mobx-status
- * @returns {Promise<Array>} - 处理后的监控数据
- */
-export const getSiteData = async (apikey, days, cache, status) => {
-  try {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fetchWithRetry = async (postdata) => { let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt++) { try {
+      const response = await axios.post("https://api.uptimerobot.com/v2/getMonitors", postdata, { timeout: 8000 });
+      if (response?.data?.stat !== "ok" || !Array.isArray(response?.data?.monitors)) throw new Error("UptimeRobot API response invalid");
+      return response; } catch (error) { lastError = error; if (attempt < 2) await sleep(800 * (attempt + 1)); } }
+  throw lastError; };
+export const getSiteData = async (apikey, days, cache, status) => { try {
     status.changeSiteState("loading");
-
-    const dates = [];
-    const today = dayjs(new Date().setHours(0, 0, 0, 0));
-
-    // 生成日期范围数组
-    for (let d = 0; d < days; d++) {
-      dates.push(today.subtract(d, "day"));
-    }
-
-    // 生成自定义历史数据范围
-    const ranges = dates.map(
-      (date) => `${date.unix()}_${date.add(1, "day").unix()}`
-    );
-    const start = dates[dates.length - 1].unix();
-    const end = dates[0].add(1, "day").unix();
-    ranges.push(`${start}_${end}`);
-
-    // 缓存的有效期（秒）
-    const cacheDuration = 60;
-
-    // 检查是否有可用缓存数据
-    if (Array.isArray(cache?.siteData?.data)) {
-      const { data, timestamp } = cache.siteData;
-      // 当前时间
-      const currentTime = new Date().getTime();
-      // 检查缓存是否在有效期内
-      if (currentTime - timestamp < cacheDuration * 1000) {
-        return new Promise((resolve) => {
-          const delay = Math.floor(Math.random() * (1200 - 500 + 1)) + 500;
-          setTimeout(() => {
-            const processedData = dataProcessing(data, dates);
-            console.log("触发缓存");
-            changeSite(processedData, status);
-            resolve(processedData);
-          }, delay);
-        });
-      }
-    }
-
-    // 准备请求数据的参数
-    const postdata = {
-      api_key: apikey,
-      format: "json",
-      logs: 1,
-      log_types: "1-2",
-      logs_start_date: start,
-      logs_end_date: end,
-      custom_uptime_ranges: ranges.join("-"),
-    };
-
-    // 发送获取监控数据的请求
-    const response = await getMonitorsData(postdata);
-
-    // 储存数据到缓存
-    if(!Array.isArray(response?.monitors))throw new Error("API");{
-      const monitorsCache = {
-        data: response.monitors,
-        timestamp: new Date().getTime(),
-      };
-      cache.changeSiteData(monitorsCache);
-    }
-
-    // 处理监控数据
-    const processedData = dataProcessing(response.monitors, dates);
-    // 更新站点数据
-    changeSite(processedData, status);
-    return processedData;
-  } catch (error) {
-    status.changeSiteState("wrong");
-    console.error("获取监控数据时出错：" + error);return [];
-  }
-};
-
-/**
- * 发送获取监控数据的请求
- * @param {Object} data - 请求数据
- * @returns {Promise<Object>} - 监控数据的响应
- */
-const getMonitorsData = async (postdata) => {
-  try {
-    const globalApi = import.meta.env.VITE_GLOBAL_API;if(!globalApi)throw new Error("no API");
-    const response = await axios.post(globalApi, postdata, { timeout: 10000 });
-    return response.data;
-  } catch (error) {
-    console.error("获取监控数据时出错：", error);
-    throw error;
-  }
-};
-
-/**
- * 对监控数据进行处理
- * @param {Array} data - 监控数据
- * @param {Array} dates - 日期数组
- * @returns {Array} - 处理后的数据
- */
-const dataProcessing = (data, dates) => {
-  if(!Array.isArray(data))return [];return data.map((raw)=>{const monitor=raw??{};
-    const ranges = (typeof monitor.custom_uptime_ranges==="string"?monitor.custom_uptime_ranges:"").split("-").filter(Boolean);
-    const average = formatNumber(ranges.pop() ?? 0);
-    const daily = [];
-    const map = [];
-
-    dates.forEach((date, index) => {
-      map[date.format("YYYYMMDD")] = index;
-      daily[index] = {
-        date: date,
-        uptime: formatNumber(ranges[index] ?? average),
-        down: { times: 0, duration: 0 },
-      };
-    });
-
-    /**
-     * 统计总故障次数和累计故障时长
-     * @param {Object} total - 初始总数
-     * @param {Object} log - 日志数据
-     * @returns {Object} - 更新后的总数
-     */
-    const calculateTotal = (total, log) => {
-      if (log?.type === 1 && daily[map[dayjs.unix(log.datetime).format("YYYYMMDD")]]) {
-        const date = dayjs.unix(log.datetime).format("YYYYMMDD");
-        total.duration += Number(log.duration)||0;
-        total.times += 1;
-        daily[map[date]].down.duration += Number(log.duration)||0;
-        daily[map[date]].down.times += 1;
-      }
-      return total;
-    };
-
-    const total = (Array.isArray(monitor.logs)?monitor.logs:[]).reduce(calculateTotal, {
-      times: 0,
-      duration: 0,
-    });
-
-    const result = {
-      id: monitor.id,
-      name: monitor.friendly_name,
-      url: monitor.url,
-      average: average,
-      daily: daily,
-      total: total,
-      status: "unknown",
-    };
-
-    if (monitor.status === 2) result.status = "ok";
-    if (monitor.status === 8 || monitor.status === 9) result.status = "down";
-
-    return result;
-  });
-};
-
-/**
- * 更改站点状态
- * @param {Array} data - 站点数据
- * @param {Object} status - mobx-status
- */
-const changeSite = (data, status) => {
-  try {
-    // 统计数据
-    if(!Array.isArray(data)||!data.length)throw new Error("empty");const isAllStatusOk = data.every((item) => item.status === "ok");
-    const isAnyStatusOk = data.some((item) => item.status === "ok");
-    const okCount = data.filter((item) => item.status === "ok").length;
-    const downCount = data.filter((item) => item.status === "down").length;
-    const unknownCount = data.filter(
-      (item) => item.status === "unknown"
-    ).length;
-
-    // 更改图标
-    const faviconLink = document.querySelector('link[rel="shortcut icon"]');
-    if(faviconLink)faviconLink.href = isAllStatusOk
-      ? "./images/favicon.ico"
-      : "./images/favicon-down.ico";
-
-    // 更改状态
-    if (isAllStatusOk) {
-      status.changeSiteState("normal");
-    } else if (isAnyStatusOk) {
-      status.changeSiteState("error");
-    } else {
-      status.changeSiteState("allError");
-    }
-
-    // 更新状态总览
-    status.changeSiteOverview({
-      count: data.length,
-      okCount,
-      downCount,
-      unknownCount,
-    });
-  } catch (error) {
-    console.error("更改站点状态时发生错误：", error);
-    // 处理错误状态
-    status.changeSiteState("error");
-  }
-};
+    const dates = []; const today = dayjs(new Date().setHours(0, 0, 0, 0));
+    for (let d = 0; d < days; d++) dates.push(today.subtract(d, "day"));
+    const ranges = dates.map((date) => date.unix() + "_" + date.add(1, "day").unix());
+    const start = dates[dates.length - 1].unix(); const end = dates[0].add(1, "day").unix();
+    ranges.push(start + "_" + end);
+    if (Array.isArray(cache?.siteData?.data) && cache.siteData.data.length && Date.now() - cache.siteData.timestamp < 60000) {
+      await sleep(500); const processedData = dataProcessing(cache.siteData.data, dates); changeSite(processedData, status); return processedData; }
+    const postdata = { api_key: apikey, format: "json", logs: 1, log_types: "1-2", logs_start_date: start, logs_end_date: end, custom_uptime_ranges: ranges.join("-"), custom_uptime_ratios: 60 };
+    const response = await fetchWithRetry(postdata); const monitors = response.data.monitors;
+    if (!monitors.length) throw new Error("UptimeRobot monitors empty");
+    cache.changeSiteData({ data: monitors, timestamp: Date.now() });
+    const processedData = dataProcessing(monitors, dates); changeSite(processedData, status); return processedData;
+  } catch (error) { console.error("getSiteData", error?.message || error);
+    if (Array.isArray(cache?.siteData?.data) && cache.siteData.data.length) {
+      const dates = []; const today = dayjs(new Date().setHours(0, 0, 0, 0));
+      for (let d = 0; d < days; d++) dates.push(today.subtract(d, "day"));
+      const processedData = dataProcessing(cache.siteData.data, dates); changeSite(processedData, status); return processedData; }
+    status.changeSiteState("error"); return false; } };
+const splitDowntime = (logs, dates) => { const byDate = {};
+  dates.forEach((date) => { byDate[date.format("YYYY-MM-DD")] = { down: 0, times: 0 }; });
+  (logs || []).filter((log) => Number(log.type) === 1).forEach((log) => {
+    const logStart = Number(log.datetime) * 1000; const logEnd = logStart + Math.max(0, Number(log.duration) || 0) * 1000;
+    dates.forEach((date) => { const overlap = Math.min(logEnd, date.add(1, "day").valueOf()) - Math.max(logStart, date.valueOf());
+      if (overlap > 0) byDate[date.format("YYYY-MM-DD")].down += overlap / 1000; });
+    const startKey = dayjs(logStart).format("YYYY-MM-DD"); if (byDate[startKey]) byDate[startKey].times += 1; });
+  return byDate; };
+const dataProcessing = (data, dates) => { if (!Array.isArray(data)) return [];
+  return data.map((monitor) => {
+    const rangeValues = String(monitor.custom_uptime_ranges || "").split("-");
+    const averageRaw = rangeValues.length > dates.length ? parseFloat(rangeValues[rangeValues.length - 1]) : NaN;
+    const byDate = splitDowntime(monitor.logs, dates); let totalDown = 0; let totalTimes = 0;
+    const dailyData = dates.map((date, index) => { const key = date.format("YYYY-MM-DD");
+      const down = Math.min(86400, byDate[key]?.down || 0); const times = byDate[key]?.times || 0;
+      totalDown += down; totalTimes += times;
+      const apiUptime = index < rangeValues.length ? parseFloat(rangeValues[index]) : NaN;
+      const computed = down > 0 ? Math.max(0, 100 - (down / 86400) * 100) : null; let uptime = null;
+      if (Number.isFinite(apiUptime) && computed !== null) uptime = Math.min(apiUptime, computed);
+      else if (Number.isFinite(apiUptime)) uptime = apiUptime; else if (computed !== null) uptime = computed;
+      return { date: key, uptime: uptime === null ? null : formatNumber(uptime), down: { times, duration: down } }; });
+    const valid = dailyData.map((d) => parseFloat(d.uptime)).filter((v) => Number.isFinite(v));
+    const average = Number.isFinite(averageRaw) ? formatNumber(averageRaw) : valid.length ? formatNumber(valid.reduce((a, b) => a + b, 0) / valid.length) : null;
+    return { id: monitor.id, name: monitor.friendly_name || "未命名站点", url: monitor.url || "", status: monitor.status, average, dailyData: dailyData.reverse(), total: { times: totalTimes, duration: totalDown } }; }); };
+const changeSite = (data, status) => { if (!data?.length) { status.changeSiteState("error"); return; }
+  const okCount = data.filter((item) => item.status === 2).length;
+  status.changeSiteState(okCount === data.length ? "ok" : okCount === 0 ? "error" : "warn"); };
