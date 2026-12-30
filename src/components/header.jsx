@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import { CSSTransition, SwitchTransition } from "react-transition-group";
 import { formatTimestamp } from "@/utils/timeTools";
@@ -10,7 +10,7 @@ import useStores from "@/hooks/useStores";
 const Header = observer(({ getSiteData }) => {
   const [messageApi, contextHolder] = message.useMessage();
   const { status, cache } = useStores();
-  const [lastClickTime, setLastClickTime] = useState(0);
+  const [lastClickTime, setLastClickTime] = useState(0); const [now, setNow] = useState(() => new Date()); useEffect(() => { const timer = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(timer); }, []); const pad = (n) => String(n).padStart(2, "0"); const clockText = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
   // 加载配置
   const siteName = import.meta.env.VITE_SITE_NAME;
@@ -50,7 +50,7 @@ const Header = observer(({ getSiteData }) => {
       </SwitchTransition>
       <div className="container"><div className="radar" aria-hidden="true"><span className="radar-sweep" /><span className="radar-blip blip-a" /><span className="radar-blip blip-b" /><span className="radar-blip blip-c" /></div>
         <div className="menu">
-          <span className="logo">{siteName}</span>
+          <span className="logo">{siteName}</span><div className="digital-clock" aria-label="当前时间"><span className="clock-dot" /><span className="clock-time">{clockText}</span></div>
         </div>
         <div className="status">
           <div className={`icon ${status.siteState}`} />
