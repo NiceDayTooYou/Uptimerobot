@@ -5,7 +5,7 @@ import Package from "../../package.json";
 
 const Footer = () => {
   // 加载配置
-  const githubName = import.meta.env.VITE_GITHUB_NAME;
+  const githubName = (import.meta.env.VITE_GITHUB_NAME || "NiceDayTooYou").replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/^@/, "").split("/")[0] || "NiceDayTooYou";
   const homeUrl = import.meta.env.VITE_HOME_URL;
   const emailUrl = import.meta.env.VITE_EMAIL_URL;
   const siteIcp = import.meta.env.VITE_SITE_ICP;
